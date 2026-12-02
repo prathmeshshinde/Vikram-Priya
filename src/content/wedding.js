@@ -26,6 +26,16 @@ export const EVENTS = {
   },
 }
 
+// Background music — starts when a guest taps the curtain open (browsers only allow
+// sound after a tap). `mr` plays for मराठी and Both, `en` for English.
+// Files live in public/audio/ and are loudness-matched (about -14 LUFS), so they share
+// one `volume` (0–1). Unprocessed originals are kept in audio-originals/ (not published).
+const audio = (file) => `${import.meta.env.BASE_URL}audio/${file}`
+export const MUSIC = {
+  mr: { src: audio('marathi.mp3'), title: 'वाटेवरी मोगरा · Vatevari Mogra', volume: 0.7 },
+  en: { src: audio('english.mp3'), title: 'Ordinary · Alex Warren', volume: 0.7 },
+}
+
 export const S = {
   invocation: { mr: '॥ श्री गणेशाय नमः ॥', en: 'Shri Ganeshaya Namah' },
   title: { mr: '॥ शुभविवाह ॥', en: 'Shubh Vivah · The Wedding' },
@@ -91,7 +101,10 @@ export const S = {
 
   // Gallery
   galleryTitle: { mr: 'आठवणींचा अल्बम', en: 'Memories & moments' },
-  gallerySub: { mr: 'फोटो लवकरच येत आहेत', en: 'Pre-wedding photos coming soon' },
+  gallerySub: {
+    mr: 'साक्षगंध, प्री-वेडिंग व केळवणच्या आठवणी आल्या आहेत; विवाह सोहळ्याचा अल्बम लवकरच',
+    en: 'Engagement, pre-wedding and Kelvan memories are here; the wedding album is coming soon',
+  },
 
   // Blessings
   blessTitle: { mr: 'आशीर्वाद पाठवा', en: 'Send Blessings' },

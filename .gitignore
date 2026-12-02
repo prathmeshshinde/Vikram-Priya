@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Original, unprocessed song files (public/audio holds the web versions)
+audio-originals

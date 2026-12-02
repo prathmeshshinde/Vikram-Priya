@@ -11,7 +11,9 @@ import BlessingsCard from './components/BlessingsCard'
 import Footer from './components/Footer'
 import FloatingLeaves from './components/FloatingLeaves'
 import LanguageBar from './components/LanguageBar'
+import MusicButton from './components/MusicButton'
 import { LangProvider } from './lib/i18n'
+import { MusicProvider } from './lib/music'
 import { ToastProvider } from './lib/toast'
 
 export default function App() {
@@ -21,21 +23,24 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <LangProvider>
-        <ToastProvider>
-          <main className="paper relative min-h-screen">
-            <Hero revealed={intro !== 'closed'} />
-            <InviteNote />
-            <ScratchDateCard />
-            <CountdownTimeline />
-            <VenueExplorer />
-            <Gallery />
-            <BlessingsCard />
-            <Footer />
-          </main>
-          {intro === 'done' && <FloatingLeaves />}
-          {intro !== 'done' && <CurtainIntro onOpen={() => setIntro('opening')} onDone={() => setIntro('done')} />}
-          <LanguageBar />
-        </ToastProvider>
+        <MusicProvider>
+          <ToastProvider>
+            <main className="paper relative min-h-screen">
+              <Hero revealed={intro !== 'closed'} />
+              <InviteNote />
+              <ScratchDateCard />
+              <CountdownTimeline />
+              <VenueExplorer />
+              <Gallery />
+              <BlessingsCard />
+              <Footer />
+            </main>
+            {intro === 'done' && <FloatingLeaves />}
+            {intro !== 'done' && <CurtainIntro onOpen={() => setIntro('opening')} onDone={() => setIntro('done')} />}
+            <LanguageBar />
+            {intro === 'done' && <MusicButton />}
+          </ToastProvider>
+        </MusicProvider>
       </LangProvider>
     </MotionConfig>
   )

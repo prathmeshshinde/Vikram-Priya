@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { Emblem, LeafPattern, LeafSprig } from './Botanicals'
 import { T } from '../lib/i18n'
+import { useMusic } from '../lib/music'
 import { S } from '../content/wedding'
 
 const fabric =
@@ -18,6 +19,7 @@ export default function CurtainIntro({ onOpen, onDone }) {
   const root = useRef(null)
   const ctx = useRef(null)
   const reduce = useReducedMotion()
+  const music = useMusic()
   const [opening, setOpening] = useState(false)
 
   useLayoutEffect(() => {
@@ -36,6 +38,9 @@ export default function CurtainIntro({ onOpen, onDone }) {
   const open = () => {
     if (opening) return
     setOpening(true)
+    // Start the song muted inside the tap itself, or browsers (iOS especially) block it.
+    // It becomes audible when the drapes part to reveal the page (music.start below).
+    music.prime()
     onOpen?.()
     try {
       navigator.vibrate?.(15)
@@ -44,6 +49,7 @@ export default function CurtainIntro({ onOpen, onDone }) {
     }
 
     if (reduce) {
+      music.start() // the page is revealed straight away here
       gsap.to(root.current, { opacity: 0, duration: 0.4, onComplete: onDone })
       return
     }
@@ -59,6 +65,7 @@ export default function CurtainIntro({ onOpen, onDone }) {
         .to('.door-r', { xPercent: 104, duration: 1.2, ease: 'power3.inOut' }, '<')
         .to('.drape-l', { scaleX: 0.17, skewY: -1.2, duration: 1.5, ease: 'power2.inOut' }, '-=0.35')
         .to('.drape-r', { scaleX: 0.17, skewY: 1.2, duration: 1.5, ease: 'power2.inOut' }, '<')
+        .call(music.start, null, '<') // the drapes start parting: the page comes into view, so does the song
         .to(root.current, { opacity: 0, duration: 0.55, ease: 'power1.out' }, '-=0.45')
     })
   }
