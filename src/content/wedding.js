@@ -115,9 +115,24 @@ export const S = {
   sentThanks: { mr: 'आपल्या आशीर्वादाबद्दल धन्यवाद!', en: 'Thank you for your blessing!' },
   sendWhatsApp: { mr: 'WhatsApp वर पाठवा', en: 'Share on WhatsApp' },
   wallTitle: { mr: 'आशीर्वादांची भिंत', en: 'Blessings wall' },
+  // used only while Firebase isn't set up (see README)
   wallNote: {
     mr: 'आपले संदेश या उपकरणावरच जतन होतात.',
     en: 'Wishes are saved on this device only.',
+  },
+  wallNoteShared: {
+    mr: 'आपला संदेश व नाव सर्व पाहुण्यांना दिसेल.',
+    en: 'Your wish and name are visible to every guest.',
+  },
+  wallLoading: { mr: 'आशीर्वाद येत आहेत…', en: 'Loading blessings…' },
+  wallError: {
+    mr: 'आशीर्वाद आत्ता दाखवता आले नाहीत. थोड्या वेळाने पुन्हा पहा.',
+    en: "Couldn't load the blessings right now. Please check back soon.",
+  },
+  wallMore: { mr: 'आणखी आशीर्वाद पहा', en: 'Show more blessings' },
+  sendFailed: {
+    mr: 'आशीर्वाद पाठवता आला नाही. कृपया पुन्हा प्रयत्न करा.',
+    en: "Couldn't send your blessing. Please try again.",
   },
 
   footerLine: { mr: 'आपल्या उपस्थितीची आतुरतेने वाट पाहत आहोत', en: 'We look forward to celebrating with you' },

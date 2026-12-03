@@ -1,16 +1,17 @@
 import { createContext, useCallback, useContext, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check } from 'lucide-react'
+import { Check, CircleAlert } from 'lucide-react'
 
 const ToastCtx = createContext(() => {})
 
 export function ToastProvider({ children }) {
   const [toast, setToast] = useState(null)
   const timer = useRef()
-  const show = useCallback((node) => {
+  // toast(node) for good news, toast(node, { error: true }) when something didn't work
+  const show = useCallback((node, { error = false } = {}) => {
     clearTimeout(timer.current)
-    setToast({ id: Date.now(), node })
-    timer.current = setTimeout(() => setToast(null), 2600)
+    setToast({ id: Date.now(), node, error })
+    timer.current = setTimeout(() => setToast(null), error ? 4000 : 2600)
   }, [])
   return (
     <ToastCtx.Provider value={show}>
@@ -25,7 +26,7 @@ export function ToastProvider({ children }) {
               exit={{ opacity: 0, y: 10 }}
               className="flex items-center gap-2 rounded-full bg-ink/90 px-4 py-2.5 text-sm text-parchment shadow-lg backdrop-blur"
             >
-              <Check size={16} className="text-gold-light" />
+              {toast.error ? <CircleAlert size={16} className="text-blush" /> : <Check size={16} className="text-gold-light" />}
               {toast.node}
             </motion.div>
           )}

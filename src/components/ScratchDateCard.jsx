@@ -197,7 +197,7 @@ export default function ScratchDateCard() {
       if (err?.name === 'AbortError') return
     }
     const ok = await copyText(`${msg}\n${url}`)
-    toast(<T t={ok ? S.savedCopied : S.copyFailed} inline />)
+    toast(<T t={ok ? S.savedCopied : S.copyFailed} inline />, { error: !ok })
   }
 
   return (

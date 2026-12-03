@@ -1,11 +1,22 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Flower2, Heart, MessageCircle, Send } from 'lucide-react'
 import { Reveal, SectionTitle } from './ui'
 import { T, useText } from '../lib/i18n'
 import { useToast } from '../lib/toast'
+import { firebaseReady as SHARED } from '../lib/firebase'
 import { BLESSINGS, S } from '../content/wedding'
 
+const PAGE = 12 // wishes shown at first, and per "show more"
+const LIMIT = 200 // newest wishes kept live on the wall
+// what an empty wall says, by loading status
+const EMPTY = {
+  loading: S.wallLoading,
+  error: S.wallError,
+  ready: { mr: 'पहिला आशीर्वाद तुमचा असू द्या!', en: 'Be the first to bless the couple!' },
+}
+
+// Device-only fallback, used while Firebase isn't set up
 const KEY = 'vp-blessings'
 function load() {
   try {
@@ -63,21 +74,69 @@ function Burst({ id }) {
 export default function BlessingsCard() {
   const [name, setName] = useState('')
   const [msg, setMsg] = useState('')
-  const [wall, setWall] = useState(load)
+  const [wall, setWall] = useState(() => (SHARED ? [] : load()))
+  const [status, setStatus] = useState(SHARED ? 'loading' : 'ready') // loading | ready | error
+  const [shown, setShown] = useState(PAGE)
   const [bursts, setBursts] = useState([])
   const [picked, setPicked] = useState(null)
+  const api = useRef(null) // ../lib/blessings once loaded
   const reduce = useReducedMotion()
   const toast = useToast()
   const text = useText()
+
+  // Load Firebase only now, after the page is up, and follow the wall live
+  useEffect(() => {
+    if (!SHARED) return
+    let stop
+    let gone = false
+    const fail = (err) => {
+      console.error('Blessings wall unavailable', err)
+      if (!gone) setStatus('error')
+    }
+    import('../lib/blessings')
+      .then((mod) => {
+        if (gone) return
+        api.current = mod
+        stop = mod.watchBlessings(
+          LIMIT,
+          (list) => {
+            setWall(list)
+            setStatus('ready')
+          },
+          fail,
+        )
+      })
+      .catch(fail)
+    return () => {
+      gone = true
+      stop?.()
+    }
+  }, [])
+
+  // The wish appears on the wall at once; if the server turns it down, it disappears again
+  // and the guest gets their words back to retry.
+  const send = async (entry) => {
+    try {
+      const { addBlessing } = api.current ?? (await import('../lib/blessings'))
+      await addBlessing(entry)
+    } catch (err) {
+      console.error('Blessing not sent', err)
+      toast(<T t={S.sendFailed} inline />, { error: true })
+      setMsg((cur) => cur || entry.msg)
+    }
+  }
 
   const submit = (e) => {
     e.preventDefault()
     const m = msg.trim()
     if (!m) return
-    const entry = { id: Date.now(), name: name.trim().slice(0, 40), msg: m.slice(0, 240) }
-    const next = [entry, ...wall]
-    setWall(next)
-    save(next)
+    const entry = { name: name.trim().slice(0, 40), msg: m.slice(0, 240) }
+    if (SHARED) void send(entry) // handles its own failure; no need to wait
+    else {
+      const next = [{ id: Date.now(), ...entry }, ...wall]
+      setWall(next)
+      save(next)
+    }
     if (!reduce) {
       const b = Date.now()
       setBursts((x) => [...x, b])
@@ -159,16 +218,21 @@ export default function BlessingsCard() {
       <Reveal className="mt-8">
         <div className="mb-3 flex items-baseline justify-between">
           <T t={S.wallTitle} display className="text-[22px] text-ink" enClassName="text-[0.75em]" />
-          <span className="text-[13px] text-gold-deep">{wall.length} ♥</span>
+          {status === 'ready' && (
+            <span className="text-[13px] text-gold-deep">
+              {wall.length}
+              {wall.length >= LIMIT && '+'} ♥
+            </span>
+          )}
         </div>
         {wall.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-gold/50 px-4 py-6 text-center text-[15px] text-ink-soft">
-            <T t={{ mr: 'पहिला आशीर्वाद तुमचा असू द्या!', en: 'Be the first to bless the couple!' }} />
+          <p className="rounded-2xl border border-dashed border-gold/50 px-4 py-6 text-center text-[15px] text-ink-soft" aria-live="polite">
+            <T t={EMPTY[status]} />
           </p>
         ) : (
           <ul className="grid gap-3">
             <AnimatePresence initial={false}>
-              {wall.slice(0, 12).map((w, i) => (
+              {wall.slice(0, shown).map((w, i) => (
                 <motion.li
                   key={w.id}
                   layout
@@ -185,7 +249,14 @@ export default function BlessingsCard() {
             </AnimatePresence>
           </ul>
         )}
-        <T t={S.wallNote} as="p" className="mt-3 text-center text-[12px] text-ink-soft" />
+        {wall.length > shown && (
+          <div className="mt-4 flex justify-center">
+            <button type="button" onClick={() => setShown((n) => n + PAGE)} className="btn-ghost">
+              <T t={S.wallMore} inline />
+            </button>
+          </div>
+        )}
+        <T t={SHARED ? S.wallNoteShared : S.wallNote} as="p" className="mt-3 text-center text-[12px] text-ink-soft" />
       </Reveal>
     </section>
   )

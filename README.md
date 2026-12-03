@@ -24,8 +24,10 @@ npm run build:single   # one self-contained file in dist-single/index.html
 | `src/components/VenueExplorer.jsx` | Venue card (copy address, Google Maps) + route switcher with schematic map |
 | `src/components/Gallery.jsx` | Album carousel (Engagement, Pre-wedding, Kelvan, Wedding day) with dots and parallax |
 | `src/components/AlbumViewer.jsx` | Full-screen viewer for an album's photos and videos: swipe, arrows, keyboard, Esc to close |
-| `src/components/BlessingsCard.jsx` | Preset/own wishes, petal burst, blessings wall, WhatsApp share |
-| `src/components/LanguageBar.jsx` | Floating मराठी / Both / English toggle (remembered per device) |
+| `src/components/BlessingsCard.jsx` | Preset/own wishes, petal burst, shared blessings wall, WhatsApp share |
+| `src/lib/firebase.js`, `src/lib/blessings.js` | Firebase config, and reading/adding wishes in Firestore (loaded only when needed) |
+| `firestore.rules` | Who may read and write the blessings wall; paste into the Firebase console |
+| `src/components/LanguageBar.jsx` | Floating मराठी / Both / English toggle (every visit starts on Both) |
 | `src/components/MusicButton.jsx` | Floating play / pause button for the background music (top-right) |
 | `src/lib/music.jsx` | Music player: starts on the curtain tap, switches song with the language, fades, pauses in hidden tabs |
 | `src/components/Botanicals.jsx` | All SVG illustrations (leaves, roses, garden, drapes, emblem) |
@@ -69,9 +71,34 @@ An album with items uses its first item as the cover, shows how many photos and 
 - To change the files, the song titles or the volume, edit `MUSIC` in `src/content/wedding.js`. If you replace a song, match its loudness to the other one, or adjust its `volume`.
 - `npm run build:single` does not put the songs inside the HTML file. Keep the `audio/` folder next to `index.html`.
 
+## Blessings wall (Firebase)
+
+Guests' wishes are saved in Cloud Firestore, in the `blessings` collection of the `vikram-priyanka-wedding` Firebase project. Every guest sees every wish, and new ones appear live without a reload. Until the setup below is done, the wall falls back to saving wishes on each guest's own device.
+
+One-time setup:
+
+1. **Create the database.** In the [Firebase console](https://console.firebase.google.com/), open the project, then go to Build > Firestore Database > Create database. Choose a location near the guests, such as `asia-south1` (Mumbai); it can't be changed later. Start in production mode.
+2. **Publish the rules.** In Firestore Database > Rules, replace everything with the contents of `firestore.rules` and click Publish. Without this, nobody can read or add wishes. The rules let anyone read the wall and add a wish with a name of up to 40 characters and a message of up to 240, and stop anyone from editing or deleting wishes from the site.
+3. **Add the keys.** Open Project settings (gear icon) > General > Your apps, pick the web app, and copy `apiKey` and `appId` from its config into `.env.local`:
+
+   ```bash
+   VITE_FIREBASE_API_KEY=AIza...
+   VITE_FIREBASE_APP_ID=1:582463405312:web:...
+   ```
+
+   Restart `npm run dev` after editing it. `.env.local` is never committed; `.env.example` shows the format.
+4. **Set the same two variables where the site is built.** On Netlify or Vercel, add them under the site's environment variables. If you build on your own computer and upload `dist/`, `.env.local` is enough.
+
+Keeping the wall tidy:
+
+- **Remove a wish:** in Firestore Database > Data > `blessings`, delete its document. It disappears from every guest's screen straight away.
+- **Spam:** anyone with the link can post, and the rules can't limit how often. If that becomes a problem, turn on [App Check](https://firebase.google.com/docs/app-check) for Firestore.
+- **Lock the key to your site (optional):** in Google Cloud console > APIs & Services > Credentials, restrict the browser API key to your site's domain plus `localhost`.
+
+The Firebase key isn't a password; it ends up in the published page, as with every Firebase website. The rules are what protect the data.
+
 ## Notes
 
-- **Blessings wall** is stored in each guest's own browser (localStorage). To collect wishes centrally, connect the form's `submit` handler to a backend such as Google Forms/Sheets, Firebase or Supabase.
 - **Reduced motion**: all ambient motion, confetti and the curtain animation respect `prefers-reduced-motion`.
 - Fonts load from Google Fonts: Cormorant Garamond, Pinyon Script, Plus Jakarta Sans, Noto Serif Devanagari, Tiro Devanagari Marathi.
 - Route distances and times are approximate. Check them before printing them anywhere official.

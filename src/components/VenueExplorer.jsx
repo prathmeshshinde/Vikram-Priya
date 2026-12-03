@@ -113,7 +113,7 @@ export default function VenueExplorer() {
   const copy = async () => {
     const text = mode === 'en' ? WEDDING.addressEn : mode === 'mr' ? WEDDING.addressMr : `${WEDDING.addressMr}\n${WEDDING.addressEn}`
     const ok = await copyText(text)
-    toast(<T t={ok ? S.copied : S.copyFailed} inline />)
+    toast(<T t={ok ? S.copied : S.copyFailed} inline />, { error: !ok })
   }
 
   const directions = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(route.origin)}&destination=${encodeURIComponent(WEDDING.mapsQuery)}&travelmode=driving`

@@ -3,25 +3,17 @@ import { createContext, useContext, useEffect, useState } from 'react'
 // mode: 'mr' | 'en' | 'both'
 const LangCtx = createContext({ mode: 'both', setMode: () => {} })
 
-const KEY = 'vp-lang'
-function initialMode() {
-  try {
-    const v = localStorage.getItem(KEY)
-    if (v === 'mr' || v === 'en' || v === 'both') return v
-  } catch {
-    /* storage unavailable */
-  }
-  return 'both'
-}
-
+// Every visit opens in Both (मराठी + English); a guest's switch lasts until they leave the page.
 export function LangProvider({ children }) {
-  const [mode, setMode] = useState(initialMode)
+  const [mode, setMode] = useState('both')
   useEffect(() => {
     try {
-      localStorage.setItem(KEY, mode)
+      localStorage.removeItem('vp-lang') // earlier versions remembered the choice per device
     } catch {
-      /* ignore */
+      /* storage unavailable */
     }
+  }, [])
+  useEffect(() => {
     document.documentElement.lang = mode === 'en' ? 'en' : 'mr'
   }, [mode])
   return <LangCtx.Provider value={{ mode, setMode }}>{children}</LangCtx.Provider>
