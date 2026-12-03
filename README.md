@@ -78,7 +78,7 @@ Guests' wishes are saved in Cloud Firestore, in the `blessings` collection of th
 One-time setup:
 
 1. **Create the database.** In the [Firebase console](https://console.firebase.google.com/), open the project, then go to Build > Firestore Database > Create database. Choose a location near the guests, such as `asia-south1` (Mumbai); it can't be changed later. Start in production mode.
-2. **Publish the rules.** In Firestore Database > Rules, replace everything with the contents of `firestore.rules` and click Publish. Without this, nobody can read or add wishes. The rules let anyone read the wall and add a wish with a name of up to 40 characters and a message of up to 240, and stop anyone from editing or deleting wishes from the site.
+2. **Publish the rules.** In Firestore Database > Rules, replace everything with the contents of `firestore.rules` and click Publish. Without this, nobody can read or add wishes. The rules let anyone read the wall and add a wish with a name (required, up to 40 characters) and a message of up to 240, and stop anyone from editing or deleting wishes from the site. Whenever `firestore.rules` changes, paste and publish it again.
 3. **Add the keys.** Open Project settings (gear icon) > General > Your apps, pick the web app, and copy `apiKey` and `appId` from its config into `.env.local`:
 
    ```bash

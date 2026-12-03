@@ -109,7 +109,8 @@ export const S = {
   // Blessings
   blessTitle: { mr: 'आशीर्वाद पाठवा', en: 'Send Blessings' },
   blessSub: { mr: 'एक शुभेच्छा निवडा किंवा स्वतः लिहा', en: 'Pick a wish or write your own' },
-  yourName: { mr: 'आपले नाव', en: 'Your name' },
+  yourName: { mr: 'आपले नाव (आवश्यक)', en: 'Your name (required)' },
+  nameNeeded: { mr: 'कृपया आपले नाव लिहा', en: 'Please add your name' },
   yourWish: { mr: 'आपला संदेश…', en: 'Your message…' },
   send: { mr: 'आशीर्वाद द्या', en: 'Send blessing' },
   sentThanks: { mr: 'आपल्या आशीर्वादाबद्दल धन्यवाद!', en: 'Thank you for your blessing!' },

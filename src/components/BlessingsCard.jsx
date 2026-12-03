@@ -73,6 +73,8 @@ function Burst({ id }) {
 
 export default function BlessingsCard() {
   const [name, setName] = useState('')
+  const [nameMissing, setNameMissing] = useState(false) // tried to send without a name
+  const nameInput = useRef(null)
   const [msg, setMsg] = useState('')
   const [wall, setWall] = useState(() => (SHARED ? [] : load()))
   const [status, setStatus] = useState(SHARED ? 'loading' : 'ready') // loading | ready | error
@@ -129,8 +131,15 @@ export default function BlessingsCard() {
   const submit = (e) => {
     e.preventDefault()
     const m = msg.trim()
+    const n = name.trim()
     if (!m) return
-    const entry = { name: name.trim().slice(0, 40), msg: m.slice(0, 240) }
+    if (!n) {
+      // a name is required: point the guest at the field instead of sending
+      setNameMissing(true)
+      nameInput.current?.focus()
+      return
+    }
+    const entry = { name: n.slice(0, 40), msg: m.slice(0, 240) }
     if (SHARED) void send(entry) // handles its own failure; no need to wait
     else {
       const next = [{ id: Date.now(), ...entry }, ...wall]
@@ -171,16 +180,31 @@ export default function BlessingsCard() {
             ))}
           </div>
 
-          <label className="block">
-            <span className="sr-only">{text(S.yourName)}</span>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={text(S.yourName)}
-              maxLength={40}
-              className="w-full rounded-2xl border border-gold/40 bg-white/70 px-4 py-3 text-[16px] outline-none transition placeholder:text-ink-soft/60 focus:border-sage-500 focus:ring-2 focus:ring-sage-200"
-            />
-          </label>
+          <div>
+            <label className="block">
+              <span className="sr-only">{text(S.yourName)}</span>
+              <input
+                ref={nameInput}
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value)
+                  if (e.target.value.trim()) setNameMissing(false)
+                }}
+                placeholder={text(S.yourName)}
+                maxLength={40}
+                autoComplete="name"
+                aria-required="true"
+                aria-invalid={nameMissing}
+                aria-describedby={nameMissing ? 'bless-name-error' : undefined}
+                className={`w-full rounded-2xl border bg-white/70 px-4 py-3 text-[16px] outline-none transition placeholder:text-ink-soft/60 focus:ring-2 ${nameMissing ? 'border-[#A14B3A] focus:border-[#A14B3A] focus:ring-[#A14B3A]/20' : 'border-gold/40 focus:border-sage-500 focus:ring-sage-200'}`}
+              />
+            </label>
+            {nameMissing && (
+              <p id="bless-name-error" role="alert" className="mt-1.5 pl-1 text-[13px] text-[#A14B3A]">
+                <T t={S.nameNeeded} inline />
+              </p>
+            )}
+          </div>
           <label className="block">
             <span className="sr-only">{text(S.yourWish)}</span>
             <textarea
